@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Mobile-first Leveling Field Book for benchmark transfers and level runs">
+  <title>Leveling Field Book</title>
+  <style>
+    /* ===== BASE & RESET ===== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      color: #1a1a1a;
+      background: #f5f5f5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+    }
+    
+    /* ===== CONTAINER & LAYOUT ===== */
+    .app-container {
+      max-width: 100%;
+      min-height: 100vh;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    @media (min-width: 768px) {
+      .app-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      }
+    }
+    
+    /* ===== HEADER ===== */
+    .app-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 1rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    .app-header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    
+    .job-selector {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    .job-selector select {
+      flex: 1;
+      min-width: 150px;
+      padding: 0.6rem;
+      font-size: 0.95rem;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 6px;
+      background: rgba(255,255,255,0.95);
+      color: #1a1a1a;
+    }
+    
+    .btn {
+      padding: 0.6rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    .btn-primary {
+      background: #10b981;
+      color: white;
+    }
+    
+    .btn-primary:hover, .btn-primary:active {
+      background: #059669;
+      transform: translateY(-1px);
+    }
+    
+    .btn-secondary {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: 2px solid rgba(255,255,255,0.5);
+    }
+    
+    .btn-secondary:hover, .btn-secondary:active {
+      background: rgba(255,255,255,0.3);
+    }
+    
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+    
+    .btn-danger:hover, .btn-danger:active {
+      background: #dc2626;
+    }
+    
+    .btn-small {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.85rem;
+    }
+    
+    /* ===== TABS ===== */
+    .tabs {
+      display: flex;
+      background: #f8f9fa;
+      border-bottom: 2px solid #e5e7eb;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    .tab {
+      flex: 1;
+      min-width: 120px;
+      padding: 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: center;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      color: #6b7280;
+      transition: all 0.2s;
+    }
+    
+    .tab.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+      background: white;
+    }
+    
+    .tab:hover {
+      background: rgba(102, 126, 234, 0.05);
+    }
+    
+    /* ===== CONTENT PANELS ===== */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    .panel {
+      display: none;
+      padding: 1rem;
+    }
+    
+    .panel.active {
+      display: block;
+    }
+    
+    .section {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #e5e7eb;
+    }
+    
+    /* ===== FORMS ===== */
+    .form-row {
+      margin-bottom: 1rem;
+    }
+    
+    .form-row label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      color: #374151;
+      font-size: 0.9rem;
+    }
+    
+    .form-row input,
+    .form-row select,
+    .form-row textarea {
+      width: 100%;
+      padding: 0.7rem;
+      font-size: 1rem;
+      border: 2px solid #d1d5db;
+      border-radius: 6px;
+      transition: border-color 0.2s;
+    }
+    
+    .form-row input:focus,
+    .form-row select:focus,
+    .form-row textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .form-row textarea {
+      resize: vertical;
+      min-height: 60px;
+      font-family: inherit;
+    }
+    
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    
+    @media (min-width: 640px) {
+      .form-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    /* ===== TABLE ===== */
+    .table-wrapper {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 1rem 0;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: white;
+    }
+    
+    thead {
+      background: #f3f4f6;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    
+    th {
+      padding: 0.75rem 0.5rem;
+      text-align: left;
+      font-weight: 700;
+      color: #374151;
+      border-bottom: 2px solid #d1d5db;
+      white-space: nowrap;
+      font-size: 0.85rem;
+    }
+    
+    td {
+      padding: 0.75rem 0.5rem;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: middle;
+    }
+    
+    tbody tr:hover {
+      background: #f9fafb;
+    }
+    
+    td input {
+      width: 100%;
+      padding: 0.5rem;
+      font-size: 0.95rem;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      font-weight: 600;
+    }
+    
+    td input:focus {
+      outline: none;
+      border-color: #667eea;
+      background: #fefce8;
+    }
+    
+    td input[readonly] {
+      background: #f3f4f6;
+      color: #6b7280;
+      border-color: #e5e7eb;
+    }
+    
+    /* Color coding for elevation types */
+    .col-bm { background: #fef3c7; }
+    .col-tp { background: #dbeafe; }
+    .col-hi { background: #e0e7ff; }
+    .col-elev { background: #dcfce7; }
+    .col-adj { background: #fce7f3; }
+    .col-check { background: #ffedd5; }
+    
+    /* ===== REPORT / RESULTS ===== */
+    .report-box {
+      background: #f9fafb;
+      border: 2px solid #d1d5db;
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1rem 0;
+    }
+    
+    .report-box.success {
+      border-color: #10b981;
+      background: #d1fae5;
+    }
+    
+    .report-box.warning {
+      border-color: #f59e0b;
+      background: #fef3c7;
+    }
+    
+    .report-box.error {
+      border-color: #ef4444;
+      background: #fee2e2;
+    }
+    
+    .report-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+    
+    .report-row:last-child {
+      border-bottom: none;
+    }
+    
+    .report-label {
+      font-weight: 600;
+      color: #374151;
+    }
+    
+    .report-value {
+      font-family: 'Courier New', monospace;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    
+    /* ===== LIST ITEMS ===== */
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      background: white;
+      transition: all 0.2s;
+    }
+    
+    .list-item:hover {
+      border-color: #667eea;
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15);
+    }
+    
+    .list-item-content {
+      flex: 1;
+    }
+    
+    .list-item-title {
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 0.25rem;
+    }
+    
+    .list-item-subtitle {
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+    
+    .list-item-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+    
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #6b7280;
+    }
+    
+    .empty-state-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+    
+    .empty-state-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    
+    .empty-state-subtext {
+      font-size: 0.9rem;
+    }
+    
+    /* ===== MODAL ===== */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    
+    .modal.active {
+      display: flex;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    
+    .modal-header {
+      padding: 1.5rem;
+      border-bottom: 2px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .modal-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: #6b7280;
+      cursor: pointer;
+      padding: 0.25rem;
+      line-height: 1;
+    }
+    
+    .modal-body {
+      padding: 1.5rem;
+    }
+    
+    .modal-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+    }
+    
+    /* ===== BADGE ===== */
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+    }
+    
+    .badge-success {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    
+    .badge-warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    
+    .badge-error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    
+    .badge-info {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    
+    /* ===== ALERTS ===== */
+    .alert {
+      padding: 1rem;
+      border-radius: 6px;
+      margin: 1rem 0;
+      border-left: 4px solid;
+    }
+    
+    .alert-info {
+      background: #dbeafe;
+      border-color: #3b82f6;
+      color: #1e40af;
+    }
+    
+    .alert-warning {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    
+    .alert-error {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+    
+    .alert-success {
+      background: #d1fae5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+    
+    /* ===== UTILITY CLASSES ===== */
+    .hidden {
+      display: none !important;
+    }
+    
+    .text-center {
+      text-align: center;
+    }
+    
+    .text-right {
+      text-align: right;
+    }
+    
+    .mt-1 { margin-top: 1rem; }
+    .mb-1 { margin-bottom: 1rem; }
+    .mr-1 { margin-right: 1rem; }
+    
+    .flex {
+      display: flex;
+    }
+    
+    .flex-gap {
+      gap: 0.5rem;
+    }
+    
+    .flex-wrap {
+      flex-wrap: wrap;
+    }
+    
+    .justify-between {
+      justify-content: space-between;
+    }
+    
+    .items-center {
+      align-items: center;
+    }
+    
+    /* ===== PRINT STYLES ===== */
+    @media print {
+      .app-header,
+      .tabs,
+      .btn,
+      .modal,
+      .no-print {
+        display: none !important;
+      }
+      
+      .app-container {
+        max-width: 100%;
+        box-shadow: none;
+      }
+      
+      .panel.active {
+        display: block !important;
+      }
+      
+      .section {
+        page-break-inside: avoid;
+        border: 1px solid #000;
+      }
+      
+      table {
+        page-break-inside: auto;
+      }
+      
+      tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+      }
+      
+      thead {
+        display: table-header-group;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- HEADER -->
+    <header class="app-header">
+      <h1>📐 Leveling Field Book</h1>
+      <div class="job-selector">
+        <select id="jobSelect">
+          <option value="">Select Job...</option>
+        </select>
+        <button class="btn btn-primary btn-small" onclick="showNewJobModal()">+ New Job</button>
+        <button class="btn btn-secondary btn-small" onclick="showHelpModal()">❓ Help</button>
+      </div>
+    </header>
+
+    <!-- TABS -->
+    <nav class="tabs">
+      <button class="tab active" data-panel="run">📋 Run</button>
+      <button class="tab" data-panel="benchmarks">📍 Benchmarks</button>
+      <button class="tab" data-panel="report">📊 Report</button>
+      <button class="tab" data-panel="export">💾 Export</button>
+    </nav>
+
+    <!-- CONTENT PANELS -->
+    <main class="content">
+      <!-- RUN PANEL -->
+      <div id="run-panel" class="panel active">
+        <div id="no-job-message" class="empty-state">
+          <div class="empty-state-icon">📁</div>
+          <div class="empty-state-text">No Job Selected</div>
+          <div class="empty-state-subtext">Create a new job or select an existing one to begin</div>
+        </div>
+
+        <div id="run-content" class="hidden">
+          <!-- Run Setup Section -->
+          <div class="section">
+            <div class="section-title">Run Setup</div>
+            <div class="form-row">
+              <label>Run Name</label>
+              <input type="text" id="runName" placeholder="e.g., BM101 to BM102 Transfer">
+            </div>
+            <div class="form-grid">
+              <div class="form-row">
+                <label>Start Benchmark</label>
+                <select id="startBM" onchange="loadStartBM()">
+                  <option value="">Select from library...</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label>Start Elevation (ft)</label>
+                <input type="number" step="0.01" id="startElev" placeholder="100.00">
+              </div>
+            </div>
+            <div class="flex flex-gap mt-1">
+              <button class="btn btn-primary" onclick="startNewRun()">Start Run</button>
+              <button class="btn btn-secondary" onclick="loadExistingRun()" id="loadRunBtn" class="hidden">Load Saved Run</button>
+            </div>
+          </div>
+
+          <!-- Leveling Table Section -->
+          <div id="levelingSection" class="section hidden">
+            <div class="section-title">Field Notes (HI Method)</div>
+            <div class="table-wrapper">
+              <table id="levelingTable">
+                <thead>
+                  <tr>
+                    <th>Point</th>
+                    <th>BS (ft)</th>
+                    <th>HI (ft)</th>
+                    <th>FS (ft)</th>
+                    <th>Elev (ft)</th>
+                    <th class="col-adj hidden">Adj Elev</th>
+                    <th>Notes</th>
+                    <th class="no-print">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="levelingBody">
+                  <!-- Rows added dynamically -->
+                </tbody>
+              </table>
+            </div>
+            <div class="flex flex-gap flex-wrap">
+              <button class="btn btn-primary btn-small no-print" onclick="addTurningPoint()">+ Add TP</button>
+              <button class="btn btn-secondary btn-small no-print" onclick="addCheckPoint()">🎯 Add Check Point</button>
+              <button class="btn btn-secondary btn-small no-print" onclick="saveRun()">💾 Save Run</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BENCHMARKS PANEL -->
+      <div id="benchmarks-panel" class="panel">
+        <div class="section">
+          <div class="section-title">Benchmark Library</div>
+          <div id="no-job-bm-message" class="alert alert-info">
+            Select a job to manage benchmarks for that job.
+          </div>
+          <div id="bm-content" class="hidden">
+            <button class="btn btn-primary mb-1" onclick="showAddBMModal()">+ Add Benchmark</button>
+            <div id="bmList">
+              <!-- Benchmark items added dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORT PANEL -->
+      <div id="report-panel" class="panel">
+        <div class="section">
+          <div class="section-title">Closure Report</div>
+          <div id="reportContent">
+            <div class="alert alert-info">
+              Complete a run and add a check point to see the closure report.
+            </div>
+          </div>
+        </div>
+
+        <div class="section" id="adjustmentSection" class="hidden">
+          <div class="section-title">Error Adjustment</div>
+          <div id="adjustmentContent">
+            <!-- Adjustment UI added dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPORT PANEL -->
+      <div id="export-panel" class="panel">
+        <div class="section">
+          <div class="section-title">Export / Import</div>
+          <div class="flex flex-gap flex-wrap mb-1">
+            <button class="btn btn-primary" onclick="exportJSON()">📥 Export JSON</button>
+            <button class="btn btn-primary" onclick="exportCSV()">📊 Export CSV</button>
+            <button class="btn btn-secondary" onclick="printReport()">🖨️ Print</button>
+          </div>
+          <div class="form-row">
+            <label>Import JSON Data</label>
+            <input type="file" id="importFile" accept=".json" onchange="importJSON(event)">
+          </div>
+          <div class="alert alert-warning mt-1">
+            <strong>Note:</strong> Export your data regularly. JSON export includes all jobs, benchmarks, and runs. CSV exports the current run only.
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Database Management</div>
+          <button class="btn btn-danger" onclick="confirmClearDatabase()">🗑️ Clear All Data</button>
+          <div class="alert alert-info mt-1">
+            Current storage: <strong id="storageInfo">Calculating...</strong>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- NEW JOB MODAL -->
+  <div id="newJobModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Create New Job</div>
+        <button class="modal-close" onclick="closeModal('newJobModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>Job Name *</label>
+          <input type="text" id="newJobName" placeholder="e.g., Highway 101 Survey">
+        </div>
+        <div class="form-row">
+          <label>Description</label>
+          <textarea id="newJobDesc" placeholder="Optional notes about this job"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('newJobModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="createJob()">Create Job</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD BENCHMARK MODAL -->
+  <div id="addBMModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Add Benchmark</div>
+        <button class="modal-close" onclick="closeModal('addBMModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>BM Name *</label>
+          <input type="text" id="bmName" placeholder="e.g., BM 101">
+        </div>
+        <div class="form-row">
+          <label>Elevation (ft) *</label>
+          <input type="number" step="0.001" id="bmElev" placeholder="100.000">
+        </div>
+        <div class="form-row">
+          <label>Description</label>
+          <textarea id="bmDesc" placeholder="Location, type, condition, etc."></textarea>
+        </div>
+        <div class="form-row">
+          <label>Datum</label>
+          <input type="text" id="bmDatum" placeholder="e.g., NAVD88">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('addBMModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveBenchmark()">Save BM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECK POINT MODAL -->
+  <div id="checkPointModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Add Check Point</div>
+        <button class="modal-close" onclick="closeModal('checkPointModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>Check Point Type</label>
+          <select id="checkType" onchange="toggleCheckFields()">
+            <option value="library">From Library (Known BM)</option>
+            <option value="temporary">Temporary Check Point</option>
+          </select>
+        </div>
+        <div class="form-row" id="checkLibraryRow">
+          <label>Select Benchmark</label>
+          <select id="checkBM">
+            <option value="">Select from library...</option>
+          </select>
+        </div>
+        <div class="form-row hidden" id="checkNameRow">
+          <label>Point Name</label>
+          <input type="text" id="checkName" placeholder="e.g., CHK1">
+        </div>
+        <div class="form-row hidden" id="checkElevRow">
+          <label>Known Elevation (ft)</label>
+          <input type="number" step="0.001" id="checkElev" placeholder="Optional">
+        </div>
+        <div class="form-row">
+          <label>Foresight Reading (ft) *</label>
+          <input type="number" step="0.01" id="checkFS" placeholder="5.43">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('checkPointModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveCheckPoint()">Add Check</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HELP MODAL -->
+  <div id="helpModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Help & Deployment</div>
+        <button class="modal-close" onclick="closeModal('helpModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h3 style="margin-bottom: 0.5rem;">Quick Start</h3>
+        <ol style="margin-left: 1.5rem; margin-bottom: 1rem;">
+          <li>Create a new <strong>Job</strong></li>
+          <li>Add <strong>Benchmarks</strong> to your library (optional)</li>
+          <li>Start a <strong>Run</strong> from a known BM</li>
+          <li>Add <strong>Turning Points</strong> (BS/FS readings)</li>
+          <li>Add a <strong>Check Point</strong> to close the run</li>
+          <li>Review <strong>Closure Report</strong> and adjust errors if needed</li>
+        </ol>
+
+        <h3 style="margin-bottom: 0.5rem;">HI Method</h3>
+        <p style="margin-bottom: 1rem;">
+          <strong>HI = Elevation + BS</strong><br>
+          <strong>Next Elev = HI − FS</strong><br>
+          All elevations displayed to <strong>0.001 ft</strong> precision.
+        </p>
+
+        <h3 style="margin-bottom: 0.5rem;">Deploy to Web</h3>
+        <p style="margin-bottom: 0.5rem;"><strong>Option 1: StackBlitz</strong></p>
+        <ol style="margin-left: 1.5rem; margin-bottom: 1rem;">
+          <li>Go to <a href="https://stackblitz.com" target="_blank" style="color: #667eea;">stackblitz.com</a></li>
+          <li>Click "New Project" → "Static" (HTML/CSS/JS)</li>
+          <li>Replace index.html content with this entire file</li>
+          <li>Your app is live instantly!</li>
+        </ol>
+
+        <p style="margin-bottom: 0.5rem;"><strong>Option 2: GitHub Pages</strong></p>
+        <ol style="margin-left: 1.5rem; margin-bottom: 1rem;">
+          <li>Create new GitHub repository</li>
+          <li>Upload this file as <code>index.html</code></li>
+          <li>Enable GitHub Pages in Settings → Pages</li>
+          <li>Access at <code>https://username.github.io/repo-name</code></li>
+        </ol>
+
+        <h3 style="margin-bottom: 0.5rem;">Data Storage</h3>
+        <p>
+          All data stored locally in your browser using IndexedDB. Export regularly to backup your work. Data persists across sessions and works offline.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="closeModal('helpModal')">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== DATABASE & STATE =====
+    const DB_NAME = 'LevelingFieldBook';
+    const DB_VERSION = 1;
+    let db = null;
+    let currentJob = null;
+    let currentRun = {
+      id: null,
+      name: '',
+      startBM: '',
+      startElev: 0,
+      rows: [],
+      checkPoint: null,
+      adjusted: false
+    };
+
+    // Initialize IndexedDB
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          db = request.result;
+          resolve(db);
+        };
+        
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          
+          // Jobs store
+          if (!db.objectStoreNames.contains('jobs')) {
+            const jobStore = db.createObjectStore('jobs', { keyPath: 'id', autoIncrement: true });
+            jobStore.createIndex('name', 'name', { unique: false });
+          }
+          
+          // Benchmarks store (per job)
+          if (!db.objectStoreNames.contains('benchmarks')) {
+            const bmStore = db.createObjectStore('benchmarks', { keyPath: 'id', autoIncrement: true });
+            bmStore.createIndex('jobId', 'jobId', { unique: false });
+            bmStore.createIndex('name', 'name', { unique: false });
+          }
+          
+          // Runs store (per job)
+          if (!db.objectStoreNames.contains('runs')) {
+            const runStore = db.createObjectStore('runs', { keyPath: 'id', autoIncrement: true });
+            runStore.createIndex('jobId', 'jobId', { unique: false });
+          }
+        };
+      });
+    }
+
+    // DB Operations
+    function addRecord(storeName, record) {
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([storeName], 'readwrite');
+        const store = transaction.objectStore(storeName);
+        const request = store.add(record);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function updateRecord(storeName, record) {
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([storeName], 'readwrite');
+        const store = transaction.objectStore(storeName);
+        const request = store.put(record);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function deleteRecord(storeName, id) {
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([storeName], 'readwrite');
+        const store = transaction.objectStore(storeName);
+        const request = store.delete(id);
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function getAllRecords(storeName) {
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([storeName], 'readonly');
+        const store = transaction.objectStore(storeName);
+        const request = store.getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function getRecordsByIndex(storeName, indexName, value) {
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([storeName], 'readonly');
+        const store = transaction.objectStore(storeName);
+        const index = store.index(indexName);
+        const request = index.getAll(value);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    // ===== JOB MANAGEMENT =====
+    async function loadJobs() {
+      try {
+        const jobs = await getAllRecords('jobs');
+        const select = document.getElementById('jobSelect');
+        select.innerHTML = '<option value="">Select Job...</option>';
+        
+        jobs.forEach(job => {
+          const option = document.createElement('option');
+          option.value = job.id;
+          option.textContent = job.name;
+          select.appendChild(option);
+        });
+
+        // Auto-select if only one job or restore last selected
+        if (jobs.length === 1) {
+          select.value = jobs[0].id;
+          await selectJob(jobs[0].id);
+        } else {
+          const lastJobId = localStorage.getItem('lastJobId');
+          if (lastJobId && jobs.find(j => j.id == lastJobId)) {
+            select.value = lastJobId;
+            await selectJob(lastJobId);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading jobs:', error);
+        alert('Error loading jobs. Please refresh the page.');
+      }
+    }
+
+    async function selectJob(jobId) {
+      if (!jobId) {
+        currentJob = null;
+        document.getElementById('no-job-message').classList.remove('hidden');
+        document.getElementById('run-content').classList.add('hidden');
+        document.getElementById('no-job-bm-message').classList.remove('hidden');
+        document.getElementById('bm-content').classList.add('hidden');
+        return;
+      }
+
+      try {
+        const transaction = db.transaction(['jobs'], 'readonly');
+        const store = transaction.objectStore('jobs');
+        const request = store.get(Number(jobId));
+        
+        request.onsuccess = () => {
+          currentJob = request.result;
+          localStorage.setItem('lastJobId', jobId);
+          
+          document.getElementById('no-job-message').classList.add('hidden');
+          document.getElementById('run-content').classList.remove('hidden');
+          document.getElementById('no-job-bm-message').classList.add('hidden');
+          document.getElementById('bm-content').classList.remove('hidden');
+          
+          loadBenchmarksForJob();
+          loadStartBMOptions();
+          checkForSavedRun();
+        };
+      } catch (error) {
+        console.error('Error selecting job:', error);
+      }
+    }
+
+    function showNewJobModal() {
+      document.getElementById('newJobName').value = '';
+      document.getElementById('newJobDesc').value = '';
+      openModal('newJobModal');
+    }
+
+    async function createJob() {
+      const name = document.getElementById('newJobName').value.trim();
+      if (!name) {
+        alert('Please enter a job name');
+        return;
+      }
+
+      try {
+        const job = {
+          name,
+          description: document.getElementById('newJobDesc').value.trim(),
+          created: Date.now()
+        };
+        
+        const jobId = await addRecord('jobs', job);
+        closeModal('newJobModal');
+        await loadJobs();
+        document.getElementById('jobSelect').value = jobId;
+        await selectJob(jobId);
+      } catch (error) {
+        console.error('Error creating job:', error);
+        alert('Error creating job. Please try again.');
+      }
+    }
+
+    // ===== BENCHMARK MANAGEMENT =====
+    async function loadBenchmarksForJob() {
+      if (!currentJob) return;
+      
+      try {
+        const benchmarks = await getRecordsByIndex('benchmarks', 'jobId', currentJob.id);
+        const list = document.getElementById('bmList');
+        
+        if (benchmarks.length === 0) {
+          list.innerHTML = '<div class="empty-state"><div class="empty-state-text">No benchmarks yet</div><div class="empty-state-subtext">Add your first benchmark above</div></div>';
+          return;
+        }
+
+        list.innerHTML = '';
+        benchmarks.forEach(bm => {
+          const item = document.createElement('div');
+          item.className = 'list-item';
+          item.innerHTML = `
+            <div class="list-item-content">
+              <div class="list-item-title">${bm.name}</div>
+              <div class="list-item-subtitle">
+                Elev: ${bm.elevation.toFixed(3)} ft
+                ${bm.datum ? ` • Datum: ${bm.datum}` : ''}
+              </div>
+              ${bm.description ? `<div class="list-item-subtitle" style="margin-top: 0.25rem;">${bm.description}</div>` : ''}
+            </div>
+            <div class="list-item-actions">
+              <button class="btn btn-danger btn-small" onclick="deleteBenchmark(${bm.id})">Delete</button>
+            </div>
+          `;
+          list.appendChild(item);
+        });
+      } catch (error) {
+        console.error('Error loading benchmarks:', error);
+      }
+    }
+
+    function showAddBMModal() {
+      if (!currentJob) {
+        alert('Please select a job first');
+        return;
+      }
+      
+      document.getElementById('bmName').value = '';
+      document.getElementById('bmElev').value = '';
+      document.getElementById('bmDesc').value = '';
+      document.getElementById('bmDatum').value = '';
+      openModal('addBMModal');
+    }
+
+    async function saveBenchmark() {
+      const name = document.getElementById('bmName').value.trim();
+      const elev = parseFloat(document.getElementById('bmElev').value);
+      
+      if (!name || isNaN(elev)) {
+        alert('Please enter BM name and elevation');
+        return;
+      }
+
+      try {
+        const bm = {
+          jobId: currentJob.id,
+          name,
+          elevation: elev,
+          description: document.getElementById('bmDesc').value.trim(),
+          datum: document.getElementById('bmDatum').value.trim(),
+          created: Date.now()
+        };
+        
+        await addRecord('benchmarks', bm);
+        closeModal('addBMModal');
+        await loadBenchmarksForJob();
+        await loadStartBMOptions();
+      } catch (error) {
+        console.error('Error saving benchmark:', error);
+        alert('Error saving benchmark. Please try again.');
+      }
+    }
+
+    async function deleteBenchmark(id) {
+      if (!confirm('Delete this benchmark?')) return;
+      
+      try {
+        await deleteRecord('benchmarks', id);
+        await loadBenchmarksForJob();
+        await loadStartBMOptions();
+      } catch (error) {
+        console.error('Error deleting benchmark:', error);
+        alert('Error deleting benchmark.');
+      }
+    }
+
+    async function loadStartBMOptions() {
+      if (!currentJob) return;
+      
+      try {
+        const benchmarks = await getRecordsByIndex('benchmarks', 'jobId', currentJob.id);
+        const select = document.getElementById('startBM');
+        const checkSelect = document.getElementById('checkBM');
+        
+        select.innerHTML = '<option value="">Select from library...</option>';
+        checkSelect.innerHTML = '<option value="">Select from library...</option>';
+        
+        benchmarks.forEach(bm => {
+          const option = document.createElement('option');
+          option.value = bm.id;
+          option.textContent = `${bm.name} (${bm.elevation.toFixed(3)} ft)`;
+          option.dataset.elev = bm.elevation;
+          select.appendChild(option);
+          
+          const checkOption = option.cloneNode(true);
+          checkSelect.appendChild(checkOption);
+        });
+      } catch (error) {
+        console.error('Error loading BM options:', error);
+      }
+    }
+
+    function loadStartBM() {
+      const select = document.getElementById('startBM');
+      const option = select.options[select.selectedIndex];
+      if (option && option.dataset.elev) {
+        document.getElementById('startElev').value = parseFloat(option.dataset.elev).toFixed(3);
+      }
+    }
+
+    // ===== RUN MANAGEMENT =====
+    function startNewRun() {
+      const name = document.getElementById('runName').value.trim();
+      const startElev = parseFloat(document.getElementById('startElev').value);
+      
+      if (!name) {
+        alert('Please enter a run name');
+        return;
+      }
+      
+      if (isNaN(startElev)) {
+        alert('Please enter start elevation');
+        return;
+      }
+
+      const startBMSelect = document.getElementById('startBM');
+      const startBMName = startBMSelect.options[startBMSelect.selectedIndex].text || 'BM Start';
+
+      currentRun = {
+        id: Date.now(),
+        name,
+        startBM: startBMName,
+        startElev,
+        rows: [],
+        checkPoint: null,
+        adjusted: false
+      };
+
+      // Add first row
+      currentRun.rows.push({
+        point: startBMName,
+        bs: 0,
+        hi: startElev,
+        fs: null,
+        elev: startElev,
+        notes: 'Starting BM',
+        type: 'bm'
+      });
+
+      renderLevelingTable();
+      document.getElementById('levelingSection').classList.remove('hidden');
+    }
+
+    function renderLevelingTable() {
+      const tbody = document.getElementById('levelingBody');
+      tbody.innerHTML = '';
+
+      currentRun.rows.forEach((row, index) => {
+        const tr = document.createElement('tr');
+        
+        // Point name
+        const tdPoint = document.createElement('td');
+        tdPoint.className = row.type === 'bm' ? 'col-bm' : (row.type === 'check' ? 'col-check' : 'col-tp');
+        tdPoint.innerHTML = `<strong>${row.point}</strong>`;
+        tr.appendChild(tdPoint);
+
+        // BS
+        const tdBS = document.createElement('td');
+        if (index === 0) {
+          tdBS.innerHTML = '—';
+        } else if (row.type === 'check') {
+          tdBS.innerHTML = '—';
+        } else {
+          const bsInput = document.createElement('input');
+          bsInput.type = 'number';
+          bsInput.step = '0.01';
+          bsInput.value = row.bs || '';
+          bsInput.placeholder = '0.00';
+          bsInput.onchange = () => updateRow(index, 'bs', parseFloat(bsInput.value) || 0);
+          tdBS.appendChild(bsInput);
+        }
+        tr.appendChild(tdBS);
+
+        // HI
+        const tdHI = document.createElement('td');
+        tdHI.className = 'col-hi';
+        const hiInput = document.createElement('input');
+        hiInput.type = 'text';
+        hiInput.value = row.hi ? row.hi.toFixed(3) : '—';
+        hiInput.readOnly = true;
+        tdHI.appendChild(hiInput);
+        tr.appendChild(tdHI);
+
+        // FS
+        const tdFS = document.createElement('td');
+        if (index === 0) {
+          const fsInput = document.createElement('input');
+          fsInput.type = 'number';
+          fsInput.step = '0.01';
+          fsInput.value = row.fs || '';
+          fsInput.placeholder = '0.00';
+          fsInput.onchange = () => updateRow(index, 'fs', parseFloat(fsInput.value) || 0);
+          tdFS.appendChild(fsInput);
+        } else if (row.type === 'check') {
+          tdFS.innerHTML = `<strong>${row.fs ? row.fs.toFixed(2) : '—'}</strong>`;
+        } else {
+          const fsInput = document.createElement('input');
+          fsInput.type = 'number';
+          fsInput.step = '0.01';
+          fsInput.value = row.fs || '';
+          fsInput.placeholder = '0.00';
+          fsInput.onchange = () => updateRow(index, 'fs', parseFloat(fsInput.value) || 0);
+          tdFS.appendChild(fsInput);
+        }
+        tr.appendChild(tdFS);
+
+        // Elevation
+        const tdElev = document.createElement('td');
+        tdElev.className = 'col-elev';
+        const elevInput = document.createElement('input');
+        elevInput.type = 'text';
+        elevInput.value = row.elev ? row.elev.toFixed(3) : '—';
+        elevInput.readOnly = true;
+        tdElev.appendChild(elevInput);
+        tr.appendChild(tdElev);
+
+        // Adjusted Elevation (hidden by default)
+        const tdAdj = document.createElement('td');
+        tdAdj.className = 'col-adj hidden';
+        const adjInput = document.createElement('input');
+        adjInput.type = 'text';
+        adjInput.value = row.adjElev ? row.adjElev.toFixed(3) : '—';
+        adjInput.readOnly = true;
+        tdAdj.appendChild(adjInput);
+        tr.appendChild(tdAdj);
+
+        // Notes
+        const tdNotes = document.createElement('td');
+        const notesInput = document.createElement('input');
+        notesInput.type = 'text';
+        notesInput.value = row.notes || '';
+        notesInput.placeholder = 'Notes...';
+        notesInput.onchange = () => updateRow(index, 'notes', notesInput.value);
+        tdNotes.appendChild(notesInput);
+        tr.appendChild(tdNotes);
+
+        // Actions
+        const tdActions = document.createElement('td');
+        tdActions.className = 'no-print';
+        if (index > 0 && row.type !== 'check') {
+          const delBtn = document.createElement('button');
+          delBtn.className = 'btn btn-danger btn-small';
+          delBtn.textContent = 'Del';
+          delBtn.onclick = () => deleteRow(index);
+          tdActions.appendChild(delBtn);
+        }
+        tr.appendChild(tdActions);
+
+        tbody.appendChild(tr);
+      });
+
+      // Add math check row
+      const checkRow = document.createElement('tr');
+      checkRow.style.fontWeight = 'bold';
+      checkRow.style.background = '#f3f4f6';
+      checkRow.innerHTML = `
+        <td>Σ Check</td>
+        <td>${calculateSum('bs')}</td>
+        <td>—</td>
+        <td>${calculateSum('fs')}</td>
+        <td>${calculateDiff()}</td>
+        <td class="col-adj hidden">—</td>
+        <td>—</td>
+        <td class="no-print">—</td>
+      `;
+      tbody.appendChild(checkRow);
+    }
+
+    function calculateSum(field) {
+      const sum = currentRun.rows.reduce((acc, row) => {
+        if (row.type !== 'check' && row[field]) {
+          return acc + row[field];
+        }
+        return acc;
+      }, 0);
+      return sum.toFixed(2);
+    }
+
+    function calculateDiff() {
+      const sumBS = currentRun.rows.reduce((acc, row) => row.type !== 'check' && row.bs ? acc + row.bs : acc, 0);
+      const sumFS = currentRun.rows.reduce((acc, row) => row.type !== 'check' && row.fs ? acc + row.fs : acc, 0);
+      const lastElev = currentRun.rows[currentRun.rows.length - 1]?.elev || 0;
+      const firstElev = currentRun.rows[0]?.elev || 0;
+      const diff = lastElev - firstElev;
+      const check = sumBS - sumFS;
+      return `${diff.toFixed(3)} (${check.toFixed(3)})`;
+    }
+
+    function updateRow(index, field, value) {
+      currentRun.rows[index][field] = value;
+      recalculateElevations();
+      renderLevelingTable();
+      generateReport();
+    }
+
+    function recalculateElevations() {
+      for (let i = 0; i < currentRun.rows.length; i++) {
+        const row = currentRun.rows[i];
+        
+        if (i === 0) {
+          // First row: HI = Elev + BS (but BS is 0 for start BM)
+          row.hi = row.elev;
+          continue;
+        }
+
+        const prevRow = currentRun.rows[i - 1];
+        
+        if (row.type === 'check') {
+          // Check point uses previous HI
+          row.hi = prevRow.hi;
+          if (row.fs) {
+            row.elev = row.hi - row.fs;
+          }
+          continue;
+        }
+
+        // Calculate TP elevation from previous HI and FS
+        if (prevRow.fs) {
+          row.elev = prevRow.hi - prevRow.fs;
+        }
+
+        // Calculate new HI from this TP's elevation + BS
+        if (row.bs) {
+          row.hi = row.elev + row.bs;
+        }
+      }
+    }
+
+    function addTurningPoint() {
+      const tpNumber = currentRun.rows.filter(r => r.type === 'tp').length + 1;
+      currentRun.rows.push({
+        point: `TP${tpNumber}`,
+        bs: 0,
+        hi: 0,
+        fs: 0,
+        elev: 0,
+        notes: '',
+        type: 'tp'
+      });
+      renderLevelingTable();
+    }
+
+    function deleteRow(index) {
+      if (!confirm('Delete this row?')) return;
+      currentRun.rows.splice(index, 1);
+      recalculateElevations();
+      renderLevelingTable();
+      generateReport();
+    }
+
+    function addCheckPoint() {
+      if (currentRun.rows.length < 2) {
+        alert('Add at least one turning point before adding a check point');
+        return;
+      }
+      
+      openModal('checkPointModal');
+    }
+
+    function toggleCheckFields() {
+      const type = document.getElementById('checkType').value;
+      const libraryRow = document.getElementById('checkLibraryRow');
+      const nameRow = document.getElementById('checkNameRow');
+      const elevRow = document.getElementById('checkElevRow');
+      
+      if (type === 'library') {
+        libraryRow.classList.remove('hidden');
+        nameRow.classList.add('hidden');
+        elevRow.classList.add('hidden');
+      } else {
+        libraryRow.classList.add('hidden');
+        nameRow.classList.remove('hidden');
+        elevRow.classList.remove('hidden');
+      }
+    }
+
+    function saveCheckPoint() {
+      const type = document.getElementById('checkType').value;
+      const fs = parseFloat(document.getElementById('checkFS').value);
+      
+      if (isNaN(fs)) {
+        alert('Please enter foresight reading');
+        return;
+      }
+
+      let checkName, knownElev;
+      
+      if (type === 'library') {
+        const select = document.getElementById('checkBM');
+        const option = select.options[select.selectedIndex];
+        if (!option || !option.value) {
+          alert('Please select a benchmark');
+          return;
+        }
+        checkName = option.textContent.split(' (')[0];
+        knownElev = parseFloat(option.dataset.elev);
+      } else {
+        checkName = document.getElementById('checkName').value.trim() || 'CHK';
+        const elevInput = document.getElementById('checkElev').value;
+        knownElev = elevInput ? parseFloat(elevInput) : null;
+      }
+
+      // Calculate check point elevation from last HI
+      const lastRow = currentRun.rows[currentRun.rows.length - 1];
+      const computedElev = lastRow.hi - fs;
+
+      currentRun.checkPoint = {
+        name: checkName,
+        fs,
+        knownElev,
+        computedElev,
+        misclosure: knownElev ? (computedElev - knownElev) : null
+      };
+
+      currentRun.rows.push({
+        point: checkName,
+        bs: null,
+        hi: lastRow.hi,
+        fs,
+        elev: computedElev,
+        notes: knownElev ? `Known: ${knownElev.toFixed(3)}` : 'Check point',
+        type: 'check'
+      });
+
+      closeModal('checkPointModal');
+      renderLevelingTable();
+      generateReport();
+      
+      // Switch to report tab
+      showPanel('report');
+    }
+
+    // ===== REPORT GENERATION =====
+    function generateReport() {
+      const reportContent = document.getElementById('reportContent');
+      const adjustmentSection = document.getElementById('adjustmentSection');
+      
+      if (!currentRun.checkPoint) {
+        reportContent.innerHTML = '<div class="alert alert-info">Add a check point to generate closure report.</div>';
+        adjustmentSection.classList.add('hidden');
+        return;
+      }
+
+      const cp = currentRun.checkPoint;
+      const hasClosure = cp.knownElev !== null;
+      const misclosure = cp.misclosure || 0;
+      const absMisclosure = Math.abs(misclosure);
+      
+      // Determine status
+      let statusClass = 'success';
+      let statusText = 'Excellent';
+      if (absMisclosure > 0.010) {
+        statusClass = 'error';
+        statusText = 'Exceeds Tolerance';
+      } else if (absMisclosure > 0.005) {
+        statusClass = 'warning';
+        statusText = 'Acceptable';
+      }
+
+      let html = `
+        <div class="report-box ${hasClosure ? statusClass : 'info'}">
+          <h3 style="margin-bottom: 1rem;">Closure Summary</h3>
+          <div class="report-row">
+            <span class="report-label">Run Name:</span>
+            <span class="report-value">${currentRun.name}</span>
+          </div>
+          <div class="report-row">
+            <span class="report-label">Start BM:</span>
+            <span class="report-value">${currentRun.startBM} @ ${currentRun.startElev.toFixed(3)} ft</span>
+          </div>
+          <div class="report-row">
+            <span class="report-label">Check Point:</span>
+            <span class="report-value">${cp.name}</span>
+          </div>
+          <div class="report-row">
+            <span class="report-label">Computed Elevation:</span>
+            <span class="report-value">${cp.computedElev.toFixed(3)} ft</span>
+          </div>
+      `;
+
+      if (hasClosure) {
+        html += `
+          <div class="report-row">
+            <span class="report-label">Known Elevation:</span>
+            <span class="report-value">${cp.knownElev.toFixed(3)} ft</span>
+          </div>
+          <div class="report-row" style="border-top: 2px solid #374151; margin-top: 0.5rem; padding-top: 0.5rem;">
+            <span class="report-label">Misclosure:</span>
+            <span class="report-value" style="color: ${statusClass === 'error' ? '#ef4444' : statusClass === 'warning' ? '#f59e0b' : '#10b981'};">
+              ${misclosure >= 0 ? '+' : ''}${misclosure.toFixed(3)} ft
+            </span>
+          </div>
+          <div class="report-row">
+            <span class="report-label">Status:</span>
+            <span class="badge badge-${statusClass}">${statusText}</span>
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="alert alert-info" style="margin-top: 1rem;">
+            No known elevation provided for check point. This is an open transfer.
+          </div>
+        `;
+      }
+
+      html += '</div>';
+
+      // Add math check
+      const sumBS = currentRun.rows.reduce((acc, row) => row.type !== 'check' && row.bs ? acc + row.bs : acc, 0);
+      const sumFS = currentRun.rows.reduce((acc, row) => row.type !== 'check' && row.fs ? acc + row.fs : acc, 0);
+      const mathCheck = sumBS - sumFS;
+      const elevDiff = cp.computedElev - currentRun.startElev;
+      const mathCheckPass = Math.abs(mathCheck - elevDiff) < 0.001;
+
+      html += `
+        <div class="report-box ${mathCheckPass ? 'success' : 'error'}">
+          <h3 style="margin-bottom: 1rem;">Math Check</h3>
+          <div class="report-row">
+            <span class="report-label">Σ BS:</span>
+            <span class="report-value">${sumBS.toFixed(3)} ft</span>
+          </div>
+          <div class="report-row">
+            <span class="report-label">Σ FS:</span>
+            <span class="report-value">${sumFS.toFixed(3)} ft</span>
+          </div>
+          <div class="report-row">
+            <span class="report-label">Σ BS − Σ FS:</span>
+            <span class="report-value">${mathCheck.toFixed(3)} ft</span>
+          </div>
+          <div class="report-row">
+            <span class="report-label">Last Elev − First Elev:</span>
+            <span class="report-value">${elevDiff.toFixed(3)} ft</span>
+          </div>
+          <div class="report-row">
+            <span class="report-label">Check:</span>
+            <span class="badge badge-${mathCheckPass ? 'success' : 'error'}">
+              ${mathCheckPass ? 'PASS' : 'FAIL'}
+            </span>
+          </div>
+        </div>
+      `;
+
+      reportContent.innerHTML = html;
+
+      // Show adjustment section if there's misclosure
+      if (hasClosure && absMisclosure > 0.001 && !currentRun.adjusted) {
+        showAdjustmentUI();
+      } else if (currentRun.adjusted) {
+        document.getElementById('adjustmentContent').innerHTML = `
+          <div class="alert alert-success">
+            Error distributed. Adjusted elevations shown in table.
+          </div>
+          <button class="btn btn-secondary" onclick="clearAdjustment()">Clear Adjustment</button>
+        `;
+        adjustmentSection.classList.remove('hidden');
+      } else {
+        adjustmentSection.classList.add('hidden');
+      }
+    }
+
+    function showAdjustmentUI() {
+      const cp = currentRun.checkPoint;
+      const misclosure = cp.misclosure;
+      const tpCount = currentRun.rows.filter(r => r.type === 'tp').length;
+      
+      let html = `
+        <div class="alert alert-warning">
+          <strong>Misclosure detected:</strong> ${misclosure >= 0 ? '+' : ''}${misclosure.toFixed(3)} ft
+        </div>
+        <p style="margin-bottom: 1rem;">
+          You can distribute this error across ${tpCount} turning point${tpCount > 1 ? 's' : ''}.
+        </p>
+        <div class="flex flex-gap">
+          <button class="btn btn-primary" onclick="distributeError('equal')">Distribute Equally</button>
+          <button class="btn btn-secondary" onclick="identifyError()">Review Readings</button>
+        </div>
+      `;
+      
+      document.getElementById('adjustmentContent').innerHTML = html;
+      document.getElementById('adjustmentSection').classList.remove('hidden');
+    }
+
+    function distributeError(method) {
+      const misclosure = currentRun.checkPoint.misclosure;
+      const tps = currentRun.rows.filter(r => r.type === 'tp');
+      
+      if (tps.length === 0) return;
+
+      const correction = -misclosure / tps.length;
+      
+      currentRun.rows.forEach((row, index) => {
+        if (index === 0) {
+          row.adjElev = row.elev; // Start BM unchanged
+        } else if (row.type === 'tp') {
+          const tpIndex = tps.findIndex(tp => tp.point === row.point);
+          row.adjElev = row.elev + (correction * (tpIndex + 1));
+        } else if (row.type === 'check') {
+          row.adjElev = row.elev - misclosure;
+        }
+      });
+
+      currentRun.adjusted = true;
+      
+      // Show adjusted column
+      document.querySelectorAll('.col-adj').forEach(el => el.classList.remove('hidden'));
+      renderLevelingTable();
+      generateReport();
+    }
+
+    function clearAdjustment() {
+      currentRun.adjusted = false;
+      currentRun.rows.forEach(row => delete row.adjElev);
+      document.querySelectorAll('.col-adj').forEach(el => el.classList.add('hidden'));
+      renderLevelingTable();
+      generateReport();
+    }
+
+    function identifyError() {
+      alert('Error Review:\n\nCheck these areas for potential mistakes:\n\n1. Large BS/FS readings (>10 ft)\n2. Very small readings (<1 ft)\n3. Setup with large elevation change\n4. Readings that differ significantly from adjacent setups\n\nTap any cell in the table to edit and recompute.');
+    }
+
+    // ===== SAVE/LOAD RUN =====
+    async function saveRun() {
+      if (!currentJob || !currentRun.id) {
+        alert('No active run to save');
+        return;
+      }
+
+      try {
+        const run = {
+          id: currentRun.id,
+          jobId: currentJob.id,
+          name: currentRun.name,
+          startBM: currentRun.startBM,
+          startElev: currentRun.startElev,
+          rows: currentRun.rows,
+          checkPoint: currentRun.checkPoint,
+          adjusted: currentRun.adjusted,
+          saved: Date.now()
+        };
+
+        // Check if run exists
+        const transaction = db.transaction(['runs'], 'readonly');
+        const store = transaction.objectStore('runs');
+        const getRequest = store.get(run.id);
+        
+        getRequest.onsuccess = async () => {
+          if (getRequest.result) {
+            await updateRecord('runs', run);
+          } else {
+            await addRecord('runs', run);
+          }
+          alert('Run saved successfully!');
+          document.getElementById('loadRunBtn').classList.remove('hidden');
+        };
+      } catch (error) {
+        console.error('Error saving run:', error);
+        alert('Error saving run');
+      }
+    }
+
+    async function checkForSavedRun() {
+      if (!currentJob) return;
+      
+      try {
+        const runs = await getRecordsByIndex('runs', 'jobId', currentJob.id);
+        if (runs.length > 0) {
+          document.getElementById('loadRunBtn').classList.remove('hidden');
+        }
+      } catch (error) {
+        console.error('Error checking for saved runs:', error);
+      }
+    }
+
+    async function loadExistingRun() {
+      if (!currentJob) return;
+      
+      try {
+        const runs = await getRecordsByIndex('runs', 'jobId', currentJob.id);
+        
+        if (runs.length === 0) {
+          alert('No saved runs found for this job');
+          return;
+        }
+
+        // Show selection if multiple runs
+        if (runs.length === 1) {
+          loadRunData(runs[0]);
+        } else {
+          const runNames = runs.map((r, i) => `${i + 1}. ${r.name}`).join('\n');
+          const selection = prompt(`Select run to load:\n\n${runNames}\n\nEnter number:`);
+          const index = parseInt(selection) - 1;
+          
+          if (index >= 0 && index < runs.length) {
+            loadRunData(runs[index]);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading run:', error);
+        alert('Error loading run');
+      }
+    }
+
+    function loadRunData(run) {
+      currentRun = run;
+      document.getElementById('runName').value = run.name;
+      document.getElementById('startElev').value = run.startElev;
+      renderLevelingTable();
+      document.getElementById('levelingSection').classList.remove('hidden');
+      generateReport();
+    }
+
+    // ===== EXPORT/IMPORT =====
+    async function exportJSON() {
+      try {
+        const jobs = await getAllRecords('jobs');
+        const benchmarks = await getAllRecords('benchmarks');
+        const runs = await getAllRecords('runs');
+        
+        const data = {
+          version: 1,
+          exported: new Date().toISOString(),
+          jobs,
+          benchmarks,
+          runs
+        };
+        
+        const json = JSON.stringify(data, null, 2);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `leveling-fieldbook-${Date.now()}.json`;
+        a.click();
+        
+        URL.revokeObjectURL(url);
+      } catch (error) {
+        console.error('Error exporting JSON:', error);
+        alert('Error exporting data');
+      }
+    }
+
+    function exportCSV() {
+      if (!currentRun || currentRun.rows.length === 0) {
+        alert('No run data to export');
+        return;
+      }
+
+      let csv = 'Point,BS (ft),HI (ft),FS (ft),Elevation (ft),';
+      if (currentRun.adjusted) {
+        csv += 'Adjusted Elev (ft),';
+      }
+      csv += 'Notes\n';
+
+      currentRun.rows.forEach(row => {
+        csv += `${row.point},`;
+        csv += `${row.bs || ''},`;
+        csv += `${row.hi ? row.hi.toFixed(3) : ''},`;
+        csv += `${row.fs || ''},`;
+        csv += `${row.elev ? row.elev.toFixed(3) : ''},`;
+        if (currentRun.adjusted) {
+          csv += `${row.adjElev ? row.adjElev.toFixed(3) : ''},`;
+        }
+        csv += `"${row.notes || ''}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${currentRun.name.replace(/\s+/g, '-')}-${Date.now()}.csv`;
+      a.click();
+      
+      URL.revokeObjectURL(url);
+    }
+
+    async function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          
+          if (!data.version || !data.jobs) {
+            alert('Invalid file format');
+            return;
+          }
+
+          if (!confirm('Import this data? This will add to your existing data (not replace).')) {
+            return;
+          }
+
+          // Import jobs
+          for (const job of data.jobs) {
+            delete job.id; // Let DB assign new IDs
+            await addRecord('jobs', job);
+          }
+
+          // Import benchmarks
+          for (const bm of data.benchmarks) {
+            delete bm.id;
+            await addRecord('benchmarks', bm);
+          }
+
+          // Import runs
+          for (const run of data.runs) {
+            delete run.id;
+            await addRecord('runs', run);
+          }
+
+          alert('Data imported successfully!');
+          await loadJobs();
+          event.target.value = ''; // Reset file input
+        } catch (error) {
+          console.error('Error importing:', error);
+          alert('Error importing data. Check file format.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function printReport() {
+      window.print();
+    }
+
+    async function confirmClearDatabase() {
+      const confirmation = prompt('⚠️ WARNING: This will delete ALL data.\n\nType "DELETE" to confirm:');
+      
+      if (confirmation !== 'DELETE') {
+        return;
+      }
+
+      try {
+        await clearAllData();
+        alert('All data cleared successfully');
+        location.reload();
+      } catch (error) {
+        console.error('Error clearing database:', error);
+        alert('Error clearing database');
+      }
+    }
+
+    async function clearAllData() {
+      const stores = ['jobs', 'benchmarks', 'runs'];
+      for (const storeName of stores) {
+        const transaction = db.transaction([storeName], 'readwrite');
+        const store = transaction.objectStore(storeName);
+        await new Promise((resolve, reject) => {
+          const request = store.clear();
+          request.onsuccess = () => resolve();
+          request.onerror = () => reject(request.error);
+        });
+      }
+    }
+
+    async function updateStorageInfo() {
+      try {
+        const jobs = await getAllRecords('jobs');
+        const bms = await getAllRecords('benchmarks');
+        const runs = await getAllRecords('runs');
+        
+        const count = jobs.length + bms.length + runs.length;
+        document.getElementById('storageInfo').textContent = 
+          `${jobs.length} jobs, ${bms.length} benchmarks, ${runs.length} runs (${count} total records)`;
+      } catch (error) {
+        document.getElementById('storageInfo').textContent = 'Error calculating';
+      }
+    }
+
+    // ===== TABS & MODALS =====
+    function showPanel(panelName) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      
+      document.getElementById(`${panelName}-panel`).classList.add('active');
+      document.querySelector(`[data-panel="${panelName}"]`).classList.add('active');
+      
+      if (panelName === 'export') {
+        updateStorageInfo();
+      }
+    }
+
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.add('active');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+    }
+
+    function showHelpModal() {
+      openModal('helpModal');
+    }
+
+    // ===== INIT =====
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await initDB();
+        await loadJobs();
+        
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            showPanel(tab.dataset.panel);
+          });
+        });
+
+        // Job selector change
+        document.getElementById('jobSelect').addEventListener('change', (e) => {
+          selectJob(e.target.value);
+        });
+
+        // Close modals on outside click
+        document.querySelectorAll('.modal').forEach(modal => {
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+              closeModal(modal.id);
+            }
+          });
+        });
+
+        console.log('Leveling Field Book initialized successfully');
+      } catch (error) {
+        console.error('Initialization error:', error);
+        alert('Error initializing app. Please refresh the page.');
+      }
+    });
+  </script>
+</body>
+</html>
